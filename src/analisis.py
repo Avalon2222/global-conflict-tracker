@@ -77,11 +77,21 @@ def per_tahun(df: pd.DataFrame, kolom_kelompok: str | None = None) -> pd.DataFra
     return df.groupby(kunci, as_index=False).agg(**agg).sort_values(kunci).reset_index(drop=True)
 
 
+METRIK_PERINGKAT = ("korban", "kejadian")
+
+
+def _cek_metrik(metrik: str) -> None:
+    """Metrik selain korban/kejadian dulu gagal sebagai KeyError pandas yang tidak menyebut pilihannya."""
+    if metrik not in METRIK_PERINGKAT:
+        raise ValueError(f"metrik harus salah satu dari {METRIK_PERINGKAT}, dapat {metrik!r}")
+
+
 def top_negara(df: pd.DataFrame, n: int = 10, metrik: str = "korban") -> pd.DataFrame:
     """N negara dengan jumlah korban (atau kejadian) terbanyak dalam data yang diberikan.
 
     Negara baru yang belum punya kode ISO-3 (iso3 kosong saat dibaca dari CSV) tetap ikut dihitung.
     """
+    _cek_metrik(metrik)
     g = (
         df.groupby(["negara", "iso3", "wilayah"], as_index=False, dropna=False)
         .agg(korban=("korban", "sum"), kejadian=("kejadian", "sum"))
@@ -130,6 +140,7 @@ def kategori_intensitas(korban: int) -> str:
 
 def peta_negara(df: pd.DataFrame, metrik: str = "korban") -> pd.DataFrame:
     """Satu baris per negara untuk choropleth, lengkap dengan kategori intensitas."""
+    _cek_metrik(metrik)
     agg = {"korban": ("korban", "sum"), "kejadian": ("kejadian", "sum")}
     if "korban_sipil" in df.columns:  # sama seperti per_tahun: kolom sipil opsional
         agg["korban_sipil"] = ("korban_sipil", "sum")

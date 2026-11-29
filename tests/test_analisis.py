@@ -392,3 +392,10 @@ def test_baca_buang_baris_yang_tersalin_dua_kali(tmp_path, monkeypatch):
     df = muat_data._baca("uji.csv")
     assert df["tahun"].tolist() == [2020, 2021]
     assert df["korban"].sum() == 10
+
+
+@pytest.mark.parametrize("fungsi", [analisis.top_negara, analisis.peta_negara])
+def test_metrik_tidak_dikenal_ditolak_dengan_pesan_jelas(df_kecil, fungsi):
+    with pytest.raises(ValueError, match="metrik harus salah satu dari"):
+        fungsi(df_kecil, metrik="korban_sipil")
+    assert not fungsi(df_kecil, metrik="kejadian").empty
