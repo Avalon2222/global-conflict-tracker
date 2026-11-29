@@ -376,3 +376,10 @@ def test_rapikan_kejadian_korban_sipil_dibatasi_total(mentah, capsys):
     assert k.loc[0, "korban_sipil"] == 1
     assert (k["korban_sipil"] <= k["korban"]).all()
     assert "korban sipil melebihi total" in capsys.readouterr().err
+
+
+def test_rapikan_kejadian_negara_kosong_diberi_label(mentah):
+    mentah.loc[1, "country"] = ""
+    mentah.loc[2, "country"] = "   "
+    k = siapkan_data.rapikan_kejadian(mentah)
+    assert k["negara"].tolist() == ["Ukraina", "Tidak diketahui", "Tidak diketahui", "Haiti"]
