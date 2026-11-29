@@ -384,3 +384,11 @@ def test_filter_jenis_dan_wilayah_satu_teks(df_kecil):
     hasil = analisis.filter_data(df_kecil, 2020, 2021, jenis="Konflik negara", wilayah="Asia")
     assert len(hasil) == 2
     assert set(hasil["negara"]) == {"A"}
+
+
+def test_baca_buang_baris_yang_tersalin_dua_kali(tmp_path, monkeypatch):
+    (tmp_path / "uji.csv").write_text("negara,tahun,korban\nA,2020,5\nA,2020,5\nA ,2020,5\nA,2021,5\n")
+    monkeypatch.setattr(muat_data, "FOLDER_DATA", tmp_path)
+    df = muat_data._baca("uji.csv")
+    assert df["tahun"].tolist() == [2020, 2021]
+    assert df["korban"].sum() == 10

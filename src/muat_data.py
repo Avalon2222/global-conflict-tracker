@@ -28,7 +28,8 @@ def _baca(nama_file: str) -> pd.DataFrame:
         if _kolom_teks(df[kolom]):
             # Spasi sisa suntingan manual (" Indonesia") membuat satu negara terhitung dua di groupby.
             df[kolom] = df[kolom].fillna("").map(lambda v: v.strip() if isinstance(v, str) else v)
-    return df
+    # Baris yang tersalin dua kali saat menyunting CSV dulu membuat korbannya terhitung dua kali.
+    return df.drop_duplicates().reset_index(drop=True)
 
 
 def muat_negara_tahun() -> pd.DataFrame:
