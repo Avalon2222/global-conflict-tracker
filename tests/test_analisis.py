@@ -415,3 +415,12 @@ def test_tren_lima_tahun_periode_lama_nol_dan_kosong():
     hasil = analisis.tren_lima_tahun(pd.DataFrame({"tahun": [2024], "korban": [10]}))
     assert hasil["rata_baru"] == 2.0 and hasil["rata_lama"] == 0.0 and hasil["perubahan_pct"] is None
     assert analisis.tren_lima_tahun(pd.DataFrame({"tahun": [], "korban": []}))["tahun_akhir"] is None
+
+
+def test_saring_teks_semua_kata_di_kolom_teks(df_kecil):
+    hasil = analisis.saring_teks(df_kecil, "asia SEPIHAK")
+    assert list(hasil["korban"]) == [50]
+    assert len(analisis.saring_teks(df_kecil, "afrika")) == 2
+    # angka korban tidak ikut dicari
+    assert analisis.saring_teks(df_kecil, "1500").empty
+    assert len(analisis.saring_teks(df_kecil, "")) == len(df_kecil)
