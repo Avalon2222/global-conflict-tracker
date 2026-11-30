@@ -216,7 +216,7 @@ with tab_peta:
                 )
                 rapikan(fig, 520)
                 gaya_peta_dunia(fig)
-                st.plotly_chart(fig, use_container_width=True)
+                st.plotly_chart(fig, width="stretch")
         else:
             if grid_peta.empty:
                 st.info("Tidak ada kejadian pada tahun ini.")
@@ -246,7 +246,7 @@ with tab_peta:
                 fig.update_traces(marker=dict(line=dict(width=0.4, color="#0e1117")))
                 rapikan(fig, 520)
                 gaya_peta_dunia(fig)
-                st.plotly_chart(fig, use_container_width=True)
+                st.plotly_chart(fig, width="stretch")
         st.caption(DISCLAIMER)
 
     # Peringkat negara untuk tahun yang sama
@@ -265,7 +265,7 @@ with tab_peta:
         )
         fig.update_traces(textposition="outside", cliponaxis=False)
         fig.update_yaxes(categoryorder="total ascending")
-        st.plotly_chart(rapikan(fig, 440), use_container_width=True)
+        st.plotly_chart(rapikan(fig, 440), width="stretch")
 
     if mode_belajar:
         with st.expander("🎓 Di balik peta ini"):
@@ -304,7 +304,7 @@ with tab_tren:
         labels={"tahun": "", metrik: LABEL_METRIK, "jenis": ""},
     )
     fig.update_traces(line=dict(width=0.5))
-    st.plotly_chart(rapikan(fig, 420), use_container_width=True)
+    st.plotly_chart(rapikan(fig, 420), width="stretch")
 
     kolom_a, kolom_b = st.columns(2)
     with kolom_a:
@@ -318,7 +318,7 @@ with tab_tren:
             labels={"tahun": "", metrik: LABEL_METRIK, "wilayah": ""},
             color_discrete_sequence=px.colors.qualitative.Set2,
         )
-        st.plotly_chart(rapikan(fig, 400), use_container_width=True)
+        st.plotly_chart(rapikan(fig, 400), width="stretch")
     with kolom_b:
         n_top = st.slider("Jumlah negara pada grafik garis", 3, 12, 6)
         daftar_top = analisis.top_negara(df, n_top, metrik)["negara"].tolist()
@@ -335,7 +335,7 @@ with tab_tren:
             color_discrete_sequence=px.colors.qualitative.Bold,
         )
         fig.update_traces(line=dict(width=2), marker=dict(size=5))
-        st.plotly_chart(rapikan(fig, 400), use_container_width=True)
+        st.plotly_chart(rapikan(fig, 400), width="stretch")
 
     kolom_c, kolom_d = st.columns(2)
     with kolom_c:
@@ -346,7 +346,7 @@ with tab_tren:
             fig.add_trace(go.Scatter(x=rentang["tahun"], y=rentang["korban_min"], fill="tonexty", fillcolor="rgba(224,72,62,0.18)", line=dict(width=0), name="Rentang low–high"))
             fig.add_trace(go.Scatter(x=rentang["tahun"], y=rentang["korban"], line=dict(color="#e0483e", width=2.5), name="Estimasi best"))
             fig.update_layout(title="Ketidakpastian estimasi: best vs low–high", yaxis_title="Korban jiwa")
-            st.plotly_chart(rapikan(fig, 380), use_container_width=True)
+            st.plotly_chart(rapikan(fig, 380), width="stretch")
         else:
             # Hanya buang baris tanpa selisih (tahun pertama); persen boleh kosong saat tahun lalu 0.
             perubahan = analisis.perubahan_tahunan(df).dropna(subset=["selisih"])
@@ -360,7 +360,7 @@ with tab_tren:
                 labels={"tahun": "", "selisih": "Selisih korban"},
             )
             fig.update_layout(showlegend=False)
-            st.plotly_chart(rapikan(fig, 380), use_container_width=True)
+            st.plotly_chart(rapikan(fig, 380), width="stretch")
     with kolom_d:
         sipil = analisis.pangsa_sipil(df)
         fig = px.line(
@@ -373,7 +373,7 @@ with tab_tren:
         )
         fig.update_traces(line=dict(color="#7c9cf5", width=2.5))
         fig.update_yaxes(range=[0, 100], ticksuffix="%")
-        st.plotly_chart(rapikan(fig, 380), use_container_width=True)
+        st.plotly_chart(rapikan(fig, 380), width="stretch")
 
     st.subheader("Konflik paling mematikan dalam rentang ini")
     teratas = analisis.konflik_teratas(konflik, 10)
@@ -383,7 +383,7 @@ with tab_tren:
         kejadian=teratas["kejadian"].map(ribuan),
     )[["konflik", "jenis", "periode", "korban", "kejadian"]]
     teratas_tampil.columns = ["Konflik (nama UCDP)", "Jenis", "Periode aktif", "Korban jiwa", "Kejadian"]
-    st.dataframe(teratas_tampil, use_container_width=True, hide_index=True)
+    st.dataframe(teratas_tampil, width="stretch", hide_index=True)
     st.caption("Nama konflik mengikuti UCDP: `Negara: Government` berarti perang melawan pemerintah; `A - B` berarti pertempuran dua pihak; `X - Civilians` berarti kekerasan sepihak.")
 
     if mode_belajar:
@@ -435,7 +435,7 @@ with tab_negara:
             labels={"tahun": "", metrik: LABEL_METRIK, "jenis": ""},
         )
         fig.add_hline(y=analisis.AMBANG_PERANG, line_dash="dot", line_color="#aaaaaa", annotation_text="ambang perang (1.000)", annotation_position="top left")
-        st.plotly_chart(rapikan(fig, 420), use_container_width=True)
+        st.plotly_chart(rapikan(fig, 420), width="stretch")
     with kolom_f:
         grid_negara = grid[grid["negara"] == negara_terpilih]
         sel = grid_negara.groupby(["lat", "lon"], as_index=False).agg(korban=("korban", "sum"), kejadian=("kejadian", "sum"))
@@ -457,7 +457,7 @@ with tab_negara:
             fig.update_coloraxes(showscale=False)
             rapikan(fig, 420)
             fig.update_layout(margin=dict(l=0, r=0, t=50, b=0))
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
 
     st.subheader(f"Konflik utama di {negara_terpilih}")
     if profil["konflik"].empty:
@@ -469,7 +469,7 @@ with tab_negara:
             kejadian=profil["konflik"]["kejadian"].map(ribuan),
         )[["konflik", "jenis", "periode", "korban", "kejadian"]]
         kt.columns = ["Konflik (nama UCDP)", "Jenis", "Periode aktif", "Korban jiwa", "Kejadian"]
-        st.dataframe(kt, use_container_width=True, hide_index=True)
+        st.dataframe(kt, width="stretch", hide_index=True)
     st.caption(f"Wilayah UCDP: {info['wilayah']} · kode ISO-3: {info['iso3']}. Konflik dikaitkan ke negara tempat kejadian terbanyak terjadi.")
 
     if mode_belajar:
@@ -507,7 +507,7 @@ Tiga tabel di bawah adalah hasil agregasi dari data mentah UCDP (434 ribu kejadi
     tabel = {"Negara × tahun": df, "Konflik × tahun": konflik, "Grid peta": grid}[pilihan_tabel]
     nama_unduh = {"Negara × tahun": "korban_negara_tahun", "Konflik × tahun": "konflik_tahun", "Grid peta": "grid_kejadian"}[pilihan_tabel]
     st.caption(f"{ribuan(len(tabel))} baris. Kolom `status` = `final` (GED 26.1) atau `awal` (UCDP Candidate 2026).")
-    st.dataframe(tabel.head(2000), use_container_width=True, hide_index=True, height=380)
+    st.dataframe(tabel.head(2000), width="stretch", hide_index=True, height=380)
     st.download_button(
         "⬇️ Download CSV (sesuai filter)",
         tabel.to_csv(index=False).encode("utf-8"),
