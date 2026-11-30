@@ -213,3 +213,22 @@ def tren_lima_tahun(total_per_tahun: pd.DataFrame, kolom: str = "korban", jendel
         "perubahan_pct": (baru - lama) / lama * 100 if lama > 0 else None,
         "tahun_akhir": akhir,
     }
+
+
+def saring_teks(tabel: pd.DataFrame, teks: str) -> pd.DataFrame:
+    """Baris yang memuat semua kata di ``teks`` (tidak peka huruf besar-kecil) di kolom teks mana pun.
+
+    Dipakai untuk kotak pencarian tabel data: "ukraina negara" menemukan baris Ukraina berjenis konflik negara.
+    Kolom angka diabaikan supaya "2022" tidak cocok dengan jumlah korban.
+    """
+    kata = str(teks or "").lower().split()
+    if not kata:
+        return tabel.copy()
+    kolom_teks = [k for k in tabel.columns if tabel[k].dtype == object or str(tabel[k].dtype) in ("string", "str", "category")]
+    if not kolom_teks:
+        return tabel.iloc[0:0].copy()
+    gabung = tabel[kolom_teks].astype(str).agg(" ".join, axis=1).str.lower()
+    topeng = pd.Series(True, index=tabel.index)
+    for k in kata:
+        topeng &= gabung.str.contains(k, regex=False)
+    return tabel[topeng].copy()

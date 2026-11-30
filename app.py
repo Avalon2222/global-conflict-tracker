@@ -513,6 +513,9 @@ Tiga tabel di bawah adalah hasil agregasi dari data mentah UCDP (434 ribu kejadi
         horizontal=True,
     )
     tabel = {"Negara × tahun": df, "Konflik × tahun": konflik, "Grid peta": grid}[pilihan_tabel]
+    teks_cari = st.text_input("🔎 Cari di tabel", placeholder="mis. ukraina, sudan non-negara, myanmar sepihak",
+                              help="Semua kata harus muncul di kolom teks (negara, konflik, jenis, wilayah, status).")
+    tabel = analisis.saring_teks(tabel, teks_cari)
     nama_unduh = {"Negara × tahun": "korban_negara_tahun", "Konflik × tahun": "konflik_tahun", "Grid peta": "grid_kejadian"}[pilihan_tabel]
     st.caption(f"{ribuan(len(tabel))} baris. Kolom `status` = `final` (GED 26.1) atau `awal` (UCDP Candidate 2026).")
     st.dataframe(tabel.head(2000), width="stretch", hide_index=True, height=380)
