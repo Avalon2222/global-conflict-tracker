@@ -399,3 +399,19 @@ def test_metrik_tidak_dikenal_ditolak_dengan_pesan_jelas(df_kecil, fungsi):
     with pytest.raises(ValueError, match="metrik harus salah satu dari"):
         fungsi(df_kecil, metrik="korban_sipil")
     assert not fungsi(df_kecil, metrik="kejadian").empty
+
+
+def test_tren_lima_tahun_tahun_kosong_dihitung_nol():
+    total = pd.DataFrame({"tahun": [2015, 2016, 2017, 2018, 2019, 2023], "korban": [100, 100, 100, 100, 100, 50]})
+    hasil = analisis.tren_lima_tahun(total)
+    # tahun akhir 2023: periode baru 2019-2023 (100 + 0 + 0 + 0 + 50), periode lama 2014-2018 (0 + 4 x 100)
+    assert hasil["tahun_akhir"] == 2023
+    assert hasil["rata_baru"] == pytest.approx((100 + 50) / 5)
+    assert hasil["rata_lama"] == pytest.approx(400 / 5)
+    assert hasil["perubahan_pct"] == pytest.approx((30 - 80) / 80 * 100)
+
+
+def test_tren_lima_tahun_periode_lama_nol_dan_kosong():
+    hasil = analisis.tren_lima_tahun(pd.DataFrame({"tahun": [2024], "korban": [10]}))
+    assert hasil["rata_baru"] == 2.0 and hasil["rata_lama"] == 0.0 and hasil["perubahan_pct"] is None
+    assert analisis.tren_lima_tahun(pd.DataFrame({"tahun": [], "korban": []}))["tahun_akhir"] is None

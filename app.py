@@ -421,6 +421,14 @@ with tab_negara:
     n4.metric("Tahun puncak", profil["tahun_puncak"])
     n4.caption(f"{ringkas(profil['korban_puncak'])} korban jiwa")
     n5.metric("Tahun ≥ 25 korban", profil["tahun_aktif"], help="Jumlah tahun di mana negara ini melewati ambang konflik aktif UCDP (25 korban)")
+    tren5 = analisis.tren_lima_tahun(profil["total"], metrik)
+    if tren5["tahun_akhir"] is not None:
+        arah = "-" if tren5["perubahan_pct"] is None else f"{tren5['perubahan_pct']:+.0f}% vs 5 tahun sebelumnya"
+        st.metric(
+            f"Rata-rata {LABEL_METRIK.lower()} per tahun, 5 tahun terakhir (s.d. {tren5['tahun_akhir']})",
+            ringkas(tren5["rata_baru"]), arah, delta_color="inverse" if tren5["perubahan_pct"] is not None else "off",
+            help="Tahun tanpa catatan dihitung 0. Naik = merah, turun = hijau.",
+        )
 
     kolom_e, kolom_f = st.columns([3, 2])
     with kolom_e:

@@ -191,3 +191,25 @@ def konflik_teratas(konflik_tahun: pd.DataFrame, n: int = 10) -> pd.DataFrame:
         .head(max(n, 0))
         .reset_index(drop=True)
     )
+
+
+def tren_lima_tahun(total_per_tahun: pd.DataFrame, kolom: str = "korban", jendela: int = 5) -> dict:
+    """Rata-rata ``kolom`` per tahun di ``jendela`` tahun terakhir vs ``jendela`` tahun sebelumnya.
+
+    Tahun yang tidak ada di tabel (tanpa korban tercatat) dihitung 0, supaya negara yang sudah
+    damai beberapa tahun tidak terlihat "stabil". perubahan_pct kosong (None) bila periode lama 0.
+    """
+    kosong = {"rata_baru": 0.0, "rata_lama": 0.0, "perubahan_pct": None, "tahun_akhir": None}
+    if total_per_tahun.empty or jendela < 1:
+        return kosong
+    seri = total_per_tahun.groupby("tahun")[kolom].sum()
+    akhir = int(seri.index.max())
+    lengkap = seri.reindex(range(akhir - 2 * jendela + 1, akhir + 1), fill_value=0)
+    baru = float(lengkap.iloc[-jendela:].mean())
+    lama = float(lengkap.iloc[:jendela].mean())
+    return {
+        "rata_baru": baru,
+        "rata_lama": lama,
+        "perubahan_pct": (baru - lama) / lama * 100 if lama > 0 else None,
+        "tahun_akhir": akhir,
+    }
