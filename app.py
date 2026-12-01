@@ -176,6 +176,9 @@ tab_peta, tab_tren, tab_negara, tab_data, tab_cara = st.tabs(
 # 5. TAB PETA
 # ----------------------------------------------------------------------------
 with tab_peta:
+    temuan = analisis.temuan_cepat(df, konflik)
+    if temuan:
+        st.markdown("**Temuan cepat:**\n" + "\n".join(f"- {k}" for k in temuan))
     c1, c2 = st.columns([1, 2])
     with c1:
         mode_peta = st.radio("Tampilan", ["Per negara", "Titik kejadian"], horizontal=True, help="Per negara = choropleth; titik = sel grid 0,5° (≈55 km)")

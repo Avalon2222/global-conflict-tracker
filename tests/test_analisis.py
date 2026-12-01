@@ -450,3 +450,16 @@ def test_konflik_per_intensitas_ikut_ambang_ucdp():
     assert list(t["Perang"]) == [1, 0, 1]             # Z 2021 = 1.000 tepat di ambang perang
     assert list(t["Konflik minor"]) == [1, 0, 0]
     assert analisis.konflik_per_intensitas(k.iloc[0:0]).empty
+
+
+def test_temuan_cepat(df_kecil):
+    k = pd.DataFrame({"konflik": ["A: Government", "B: Government"], "jenis": ["Konflik negara"] * 2,
+                      "tahun": [2021, 2021], "kejadian": [20, 4], "korban": [1500, 40]})
+    temuan = analisis.temuan_cepat(df_kecil, k)
+    assert len(temuan) == 4
+    assert "**Asia**" in temuan[0] and "96%" in temuan[0]           # 1.650 dari 1.720
+    assert "**Konflik negara**" in temuan[1]
+    assert "Korban di 2021 naik 1123%" in temuan[2]                  # 130 -> 1.590
+    assert "**A: Government** (1,500 jiwa)" in temuan[3]
+    assert analisis.temuan_cepat(df_kecil.assign(korban=0)) == []
+    assert len(analisis.temuan_cepat(df_kecil)) == 3
