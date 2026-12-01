@@ -375,6 +375,19 @@ with tab_tren:
         fig.update_yaxes(range=[0, 100], ticksuffix="%")
         st.plotly_chart(rapikan(fig, 380), width="stretch")
 
+    intensitas = analisis.konflik_per_intensitas(konflik)
+    if not intensitas.empty:
+        fig = px.bar(
+            intensitas.melt("tahun", var_name="Intensitas", value_name="Konflik"),
+            x="tahun", y="Konflik", color="Intensitas",
+            color_discrete_map={"Konflik minor": "#f2a65a", "Perang": "#d7263d"},
+            category_orders={"Intensitas": analisis.URUTAN_INTENSITAS},
+            title="Jumlah konflik aktif per tahun: konflik minor (25–999 korban) vs perang (≥ 1.000)",
+            labels={"tahun": "", "Intensitas": ""},
+        )
+        st.plotly_chart(rapikan(fig, 360), width="stretch")
+        st.caption("Dihitung per konflik per tahun, seperti definisi UCDP. Satu negara bisa punya beberapa konflik sekaligus.")
+
     st.subheader("Konflik paling mematikan dalam rentang ini")
     teratas = analisis.konflik_teratas(konflik, 10)
     teratas_tampil = teratas.assign(
