@@ -480,6 +480,24 @@ with tab_negara:
         st.dataframe(kt, width="stretch", hide_index=True)
     st.caption(f"Wilayah UCDP: {info['wilayah']} · kode ISO-3: {info['iso3']}. Konflik dikaitkan ke negara tempat kejadian terbanyak terjadi.")
 
+    st.subheader(f"Bandingkan {negara_terpilih} dengan negara lain")
+    pembanding_opsi = [n for n in urutan_negara if n != negara_terpilih]
+    if pembanding_opsi:
+        pembanding = st.selectbox("Negara pembanding", pembanding_opsi, index=0, key="negara_pembanding")
+        banding = analisis.bandingkan_negara(df, negara_terpilih, pembanding, metrik)
+        fig = px.line(
+            banding.reset_index().melt("tahun", var_name="Negara", value_name=metrik),
+            x="tahun", y=metrik, color="Negara", markers=True,
+            title=f"{LABEL_METRIK} per tahun: {negara_terpilih} vs {pembanding}",
+            labels={"tahun": "", metrik: LABEL_METRIK, "Negara": ""},
+        )
+        st.plotly_chart(rapikan(fig, 360), width="stretch")
+        total = banding.sum()
+        st.caption(
+            f"Total {tahun_awal}–{tahun_akhir}: {negara_terpilih} {ribuan(total[negara_terpilih])}, "
+            f"{pembanding} {ribuan(total[pembanding])}. Tahun tanpa catatan dihitung 0."
+        )
+
     if mode_belajar:
         with st.expander("🎓 Bagaimana satu negara dirangkum"):
             st.markdown(
