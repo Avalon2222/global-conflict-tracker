@@ -268,3 +268,28 @@ def konflik_per_intensitas(konflik_tahun: pd.DataFrame) -> pd.DataFrame:
     semua = range(int(konflik_tahun["tahun"].min()), int(konflik_tahun["tahun"].max()) + 1)
     hasil = hasil.reindex(semua).fillna(0).astype(int).rename_axis("tahun").rename_axis(None, axis=1)
     return hasil.reset_index()[kolom]
+
+
+def temuan_cepat(df: pd.DataFrame, konflik_tahun: pd.DataFrame | None = None) -> list[str]:
+    """Beberapa kalimat ringkas untuk data yang sedang difilter: wilayah dan jenis paling mematikan,
+    arah perubahan di tahun terakhir, dan konflik dengan korban terbanyak."""
+    if df.empty or df["korban"].sum() <= 0:
+        return []
+    total = df["korban"].sum()
+    temuan = []
+    wil = df.groupby("wilayah")["korban"].sum().sort_values(ascending=False, kind="mergesort")
+    temuan.append(f"Wilayah paling terdampak: **{wil.index[0]}** ({100 * wil.iloc[0] / total:.0f}% korban jiwa).")
+    jen = df.groupby("jenis")["korban"].sum().sort_values(ascending=False, kind="mergesort")
+    temuan.append(f"Jenis kekerasan paling mematikan: **{jen.index[0]}** ({100 * jen.iloc[0] / total:.0f}%).")
+    ubah = perubahan_tahunan(df)
+    if len(ubah) >= 2:
+        akhir = ubah.iloc[-1]
+        pct = akhir["perubahan_pct"]
+        if pd.notna(pct):
+            arah = "naik" if pct > 0 else "turun" if pct < 0 else "tetap"
+            temuan.append(f"Korban di {int(akhir['tahun'])} {arah} {abs(pct):.0f}% dibanding tahun sebelumnya.")
+    if konflik_tahun is not None and not konflik_tahun.empty:
+        top = konflik_teratas(konflik_tahun, 1)
+        if not top.empty and top.loc[0, "korban"] > 0:
+            temuan.append(f"Konflik dengan korban terbanyak: **{top.loc[0, 'konflik']}** ({int(top.loc[0, 'korban']):,} jiwa).")
+    return temuan
