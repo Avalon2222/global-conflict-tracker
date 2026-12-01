@@ -436,3 +436,17 @@ def test_bandingkan_negara_isi_tahun_kosong(df_kecil):
     assert list(analisis.bandingkan_negara(df_kecil, "B", "B").columns) == ["B"]
     with pytest.raises(ValueError):
         analisis.bandingkan_negara(df_kecil, "A", "B", "sipil")
+
+
+def test_konflik_per_intensitas_ikut_ambang_ucdp():
+    k = pd.DataFrame({
+        "konflik": ["X", "X", "Y", "Y", "Z", "Z"],
+        "jenis": ["Konflik negara"] * 6,
+        "tahun": [2019, 2019, 2019, 2021, 2021, 2021],
+        "korban": [600, 500, 30, 10, 999, 1],          # X 2019 = 1.100 (perang), Y 2021 di bawah ambang
+    })
+    t = analisis.konflik_per_intensitas(k)
+    assert list(t["tahun"]) == [2019, 2020, 2021]
+    assert list(t["Perang"]) == [1, 0, 1]             # Z 2021 = 1.000 tepat di ambang perang
+    assert list(t["Konflik minor"]) == [1, 0, 0]
+    assert analisis.konflik_per_intensitas(k.iloc[0:0]).empty

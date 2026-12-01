@@ -247,3 +247,24 @@ def bandingkan_negara(df: pd.DataFrame, negara_a: str, negara_b: str, metrik: st
     t = sub.groupby(["tahun", "negara"])[metrik].sum().unstack("negara").reindex(columns=pilih).fillna(0).astype(int)
     semua = range(int(df["tahun"].min()), int(df["tahun"].max()) + 1)
     return t.reindex(semua, fill_value=0).rename_axis("tahun").rename_axis(None, axis=1)
+
+
+URUTAN_INTENSITAS = ["Konflik minor", "Perang"]
+
+
+def konflik_per_intensitas(konflik_tahun: pd.DataFrame) -> pd.DataFrame:
+    """Jumlah konflik aktif per tahun, dipecah menjadi konflik minor (25-999 korban) dan perang (>=1.000).
+
+    Dihitung per konflik per tahun seperti definisi UCDP. Konflik yang di bawah ambang 25 korban pada tahun itu
+    tidak dihitung. Tahun tanpa konflik aktif tetap muncul dengan nilai 0.
+    """
+    kolom = ["tahun", *URUTAN_INTENSITAS]
+    if konflik_tahun.empty:
+        return pd.DataFrame(columns=kolom)
+    t = konflik_tahun.groupby(["tahun", "konflik"], as_index=False)["korban"].sum()
+    t["intensitas"] = t["korban"].apply(kategori_intensitas)
+    t = t[t["intensitas"].isin(URUTAN_INTENSITAS)]
+    hasil = t.groupby(["tahun", "intensitas"]).size().unstack("intensitas").reindex(columns=URUTAN_INTENSITAS)
+    semua = range(int(konflik_tahun["tahun"].min()), int(konflik_tahun["tahun"].max()) + 1)
+    hasil = hasil.reindex(semua).fillna(0).astype(int).rename_axis("tahun").rename_axis(None, axis=1)
+    return hasil.reset_index()[kolom]
