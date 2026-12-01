@@ -232,3 +232,18 @@ def saring_teks(tabel: pd.DataFrame, teks: str) -> pd.DataFrame:
     for k in kata:
         topeng &= gabung.str.contains(k, regex=False)
     return tabel[topeng].copy()
+
+
+def bandingkan_negara(df: pd.DataFrame, negara_a: str, negara_b: str, metrik: str = "korban") -> pd.DataFrame:
+    """Korban (atau kejadian) per tahun untuk dua negara berdampingan, satu kolom per negara.
+
+    Tahun tanpa catatan di salah satu negara diisi 0, supaya garisnya bisa dibandingkan tahun demi tahun.
+    """
+    _cek_metrik(metrik)
+    pilih = [negara_a] if negara_a == negara_b else [negara_a, negara_b]
+    sub = df[df["negara"].isin(pilih)]
+    if sub.empty:
+        return pd.DataFrame(columns=pilih)
+    t = sub.groupby(["tahun", "negara"])[metrik].sum().unstack("negara").reindex(columns=pilih).fillna(0).astype(int)
+    semua = range(int(df["tahun"].min()), int(df["tahun"].max()) + 1)
+    return t.reindex(semua, fill_value=0).rename_axis("tahun").rename_axis(None, axis=1)

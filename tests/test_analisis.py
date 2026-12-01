@@ -424,3 +424,15 @@ def test_saring_teks_semua_kata_di_kolom_teks(df_kecil):
     # angka korban tidak ikut dicari
     assert analisis.saring_teks(df_kecil, "1500").empty
     assert len(analisis.saring_teks(df_kecil, "")) == len(df_kecil)
+
+
+def test_bandingkan_negara_isi_tahun_kosong(df_kecil):
+    t = analisis.bandingkan_negara(df_kecil, "A", "C")
+    assert list(t.columns) == ["A", "C"]
+    assert list(t.index) == [2020, 2021]
+    assert list(t["A"]) == [100, 1550]
+    assert list(t["C"]) == [0, 0]                   # C hanya punya 2021 dengan 0 korban; 2020 diisi 0
+    assert list(analisis.bandingkan_negara(df_kecil, "A", "B", "kejadian")["B"]) == [3, 4]
+    assert list(analisis.bandingkan_negara(df_kecil, "B", "B").columns) == ["B"]
+    with pytest.raises(ValueError):
+        analisis.bandingkan_negara(df_kecil, "A", "B", "sipil")
