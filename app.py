@@ -564,6 +564,9 @@ Tiga tabel di bawah adalah hasil agregasi dari data mentah UCDP (434 ribu kejadi
         file_name=f"laporan_konflik_{tahun_awal}_{tahun_akhir}.md", mime="text/markdown",
         help="Angka utama, negara dan konflik dengan korban terbanyak, serta korban per jenis sesuai filter dalam format Markdown.",
     )
+    with st.expander("📣 Teks ringkas untuk dibagikan"):
+        st.caption("Satu paragraf (maks. 280 karakter) yang merangkum filter saat ini. Salin dari kotak di bawah.")
+        st.code(laporan.teks_bagikan(df, tahun_awal, tahun_akhir), language=None)
     with st.expander("🩺 Cek kualitas data (negara × tahun sesuai filter)"):
         st.caption("Pemeriksaan otomatis: baris ganda, negara kosong, jenis atau status tidak dikenal, korban negatif atau di luar "
                    "rentang min–max, korban sipil melebihi total. Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")

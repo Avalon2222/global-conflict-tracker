@@ -87,3 +87,18 @@ def laporan_markdown(df: pd.DataFrame, tahun_awal: int, tahun_akhir: int, konfli
         baris += [f"| {k.konflik} | {k.jenis} | {int(k.korban):,} | {int(k.tahun_awal)}–{int(k.tahun_akhir)} |" for k in teratas.itertuples()]
     baris += ["", "_Sumber: UCDP GED dan UCDP Candidate (CC BY 4.0); diolah di Global Conflict Tracker._"]
     return "\n".join(baris)
+
+
+def teks_bagikan(df: pd.DataFrame, tahun_awal: int, tahun_akhir: int, batas: int = 280) -> str:
+    """Satu paragraf pendek (maks. `batas` karakter) yang merangkum filter saat ini, siap ditempel ke media sosial."""
+    r = analisis.ringkasan(df)
+    if r["korban"] <= 0:
+        return f"Global Conflict Tracker {tahun_awal}–{tahun_akhir}: tidak ada korban tercatat untuk filter ini."
+    teks = (
+        f"Global Conflict Tracker {tahun_awal}–{tahun_akhir}: {r['korban']:,} orang tewas dalam {r['kejadian']:,} kejadian konflik "
+        f"bersenjata di {r['negara']} negara. Tertinggi: {r['negara_tertinggi']} ({r['korban_tertinggi']:,}); tahun terburuk "
+        f"{r['tahun_terburuk']}. Sumber UCDP. #konflik #data"
+    )
+    if len(teks) > batas:
+        teks = teks[: batas - 1].rstrip() + "…"
+    return teks
