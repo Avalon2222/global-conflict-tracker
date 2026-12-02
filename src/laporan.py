@@ -58,3 +58,32 @@ def cek_kualitas(df: pd.DataFrame) -> pd.DataFrame:
     catat("Ada korban tetapi nol kejadian", tanpa_kejadian, tanpa_kejadian > 0)
 
     return pd.DataFrame(baris, columns=["pemeriksaan", "nilai", "status"])
+
+
+def laporan_markdown(df: pd.DataFrame, tahun_awal: int, tahun_akhir: int, konflik: pd.DataFrame | None = None, n_teratas: int = 5) -> str:
+    """Laporan Markdown: angka utama, negara dengan korban terbanyak, korban per jenis, dan konflik teratas."""
+    baris = [f"# Global Conflict Tracker: korban konflik bersenjata {tahun_awal}–{tahun_akhir}", ""]
+    r = analisis.ringkasan(df)
+    baris += [
+        f"- Korban tewas (estimasi terbaik): **{r['korban']:,}** dalam **{r['kejadian']:,}** kejadian di **{r['negara']}** negara",
+        f"- Negara dengan korban tertinggi: **{r['negara_tertinggi']}** ({r['korban_tertinggi']:,})",
+    ]
+    if r["tahun_terburuk"] is not None:
+        baris.append(f"- Tahun terburuk: **{r['tahun_terburuk']}** ({r['korban_tahun_terburuk']:,} korban)")
+    if df.empty or r["korban"] <= 0:
+        baris += ["", "_Tidak ada korban tercatat untuk kombinasi filter ini._"]
+        return "\n".join(baris)
+    for kalimat in analisis.temuan_cepat(df, konflik):
+        baris.append(f"- {kalimat}")
+    negara = analisis.top_negara(df, n_teratas)
+    baris += ["", "## Negara dengan korban terbanyak", "", "| Negara | Korban | Kejadian |", "|---|---|---|"]
+    baris += [f"| {n.negara} | {int(n.korban):,} | {int(n.kejadian):,} |" for n in negara.itertuples()]
+    jenis = df.groupby("jenis")["korban"].sum().sort_values(ascending=False, kind="mergesort")
+    baris += ["", "## Korban per jenis konflik", "", "| Jenis | Korban | Porsi |", "|---|---|---|"]
+    baris += [f"| {nama} | {int(v):,} | {v / r['korban'] * 100:.0f}% |" for nama, v in jenis.items()]
+    if konflik is not None and not konflik.empty:
+        teratas = analisis.konflik_teratas(konflik, n_teratas)
+        baris += ["", "## Konflik dengan korban terbanyak", "", "| Konflik | Jenis | Korban | Periode |", "|---|---|---|---|"]
+        baris += [f"| {k.konflik} | {k.jenis} | {int(k.korban):,} | {int(k.tahun_awal)}–{int(k.tahun_akhir)} |" for k in teratas.itertuples()]
+    baris += ["", "_Sumber: UCDP GED dan UCDP Candidate (CC BY 4.0); diolah di Global Conflict Tracker._"]
+    return "\n".join(baris)
