@@ -58,3 +58,16 @@ def test_laporan_markdown_dengan_konflik_dan_kosong(df_kecil):
     assert "| A: Pemerintah | Konflik negara | 1,500 | 2021–2021 |" in teks
     kosong = laporan.laporan_markdown(df_kecil.iloc[0:0], 2020, 2021)
     assert "Korban tewas (estimasi terbaik): **0**" in kosong and "Tidak ada korban tercatat" in kosong
+
+
+def test_teks_bagikan_lengkap_dan_dipotong(df_kecil):
+    teks = laporan.teks_bagikan(df_kecil, 2020, 2021)
+    assert teks.startswith("Global Conflict Tracker 2020–2021: 1,720 orang tewas dalam 43 kejadian konflik bersenjata di 2 negara.")
+    assert "Tertinggi: A (1,650); tahun terburuk 2021." in teks
+    assert teks.endswith("#konflik #data") and len(teks) <= 280
+    pendek = laporan.teks_bagikan(df_kecil, 2020, 2021, batas=40)
+    assert len(pendek) <= 40 and pendek.endswith("…")
+
+
+def test_teks_bagikan_kosong(df_kecil):
+    assert "tidak ada korban tercatat" in laporan.teks_bagikan(df_kecil.iloc[0:0], 2020, 2021)
