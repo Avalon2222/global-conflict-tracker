@@ -19,7 +19,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import analisis, muat_data
+from src import analisis, laporan, muat_data
 
 # ----------------------------------------------------------------------------
 # 0. KONFIGURASI HALAMAN
@@ -559,6 +559,10 @@ Tiga tabel di bawah adalah hasil agregasi dari data mentah UCDP (434 ribu kejadi
         file_name=f"{nama_unduh}_{tahun_awal}_{tahun_akhir}.csv",
         mime="text/csv",
     )
+    with st.expander("🩺 Cek kualitas data (negara × tahun sesuai filter)"):
+        st.caption("Pemeriksaan otomatis: baris ganda, negara kosong, jenis atau status tidak dikenal, korban negatif atau di luar "
+                   "rentang min–max, korban sipil melebihi total. Baris berstatus *perhatian* perlu dicek sebelum angka dikutip.")
+        st.dataframe(laporan.cek_kualitas(df), width="stretch", hide_index=True)
 
     st.subheader("Sumber")
     st.markdown(
