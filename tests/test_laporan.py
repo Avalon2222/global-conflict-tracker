@@ -39,3 +39,22 @@ def test_cek_kualitas_menangkap_masalah(df_kecil):
 def test_cek_kualitas_kosong(df_kecil):
     hasil = laporan.cek_kualitas(df_kecil.iloc[0:0])
     assert len(hasil) == 1 and hasil.iloc[0]["status"] == "perhatian"
+
+
+def test_laporan_markdown_lengkap(df_kecil):
+    teks = laporan.laporan_markdown(df_kecil, 2020, 2021)
+    assert teks.startswith("# Global Conflict Tracker: korban konflik bersenjata 2020–2021")
+    assert "Korban tewas (estimasi terbaik): **1,720** dalam **43** kejadian di **2** negara" in teks
+    assert "Negara dengan korban tertinggi: **A** (1,650)" in teks
+    assert "Tahun terburuk: **2021**" in teks
+    assert "| A | 1,650 | 35 |" in teks
+    assert "| Konflik negara |" in teks and "## Konflik dengan korban terbanyak" not in teks
+
+
+def test_laporan_markdown_dengan_konflik_dan_kosong(df_kecil):
+    konflik = pd.DataFrame({"konflik": ["A: Pemerintah", "B: Milisi"], "jenis": ["Konflik negara", "Konflik non-negara"],
+                            "negara_utama": ["A", "B"], "tahun": [2021, 2020], "korban": [1500, 30], "kejadian": [20, 3], "status": ["final", "final"]})
+    teks = laporan.laporan_markdown(df_kecil, 2020, 2021, konflik)
+    assert "| A: Pemerintah | Konflik negara | 1,500 | 2021–2021 |" in teks
+    kosong = laporan.laporan_markdown(df_kecil.iloc[0:0], 2020, 2021)
+    assert "Korban tewas (estimasi terbaik): **0**" in kosong and "Tidak ada korban tercatat" in kosong
