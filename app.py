@@ -140,6 +140,13 @@ with st.sidebar:
                       index=["korban", "kejadian"].index(tautan.baca_pilihan(params_url, "ukuran", ["korban", "kejadian"], "korban")),
                       format_func=lambda m: {"korban": "Korban jiwa", "kejadian": "Jumlah kejadian"}[m], horizontal=True)
 
+    # APA: filter aktif ditulis ke URL. MENGAPA: alamat halaman bisa disalin untuk membagikan tampilan ini;
+    # nilai bawaan tidak ditulis supaya tautan tetap pendek.
+    nilai_url = {"tahun": (tahun_awal, tahun_akhir), "jenis": jenis_pilihan, "wilayah": wilayah_pilihan, "ukuran": metrik}
+    bawaan_url = {"tahun": (2000, TAHUN_MAX), "jenis": URUTAN_JENIS, "wilayah": semua_wilayah, "ukuran": "korban"}
+    tautan.terapkan(st.query_params, tautan.buat_params(nilai_url, bawaan_url), list(bawaan_url))
+    st.caption("🔗 Filter tersimpan di alamat halaman. Salin URL untuk membagikan tampilan ini.")
+
     mode_belajar = st.toggle("🎓 Mode belajar", value=False, help="Tampilkan penjelasan dan potongan kode di setiap bagian.")
     st.caption("Data: UCDP GED 26.1 + UCDP Candidate. Lihat tab *Data & Sumber*.")
 
