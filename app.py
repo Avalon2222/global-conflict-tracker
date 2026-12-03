@@ -19,7 +19,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import analisis, glosarium, laporan, muat_data
+from src import analisis, glosarium, laporan, muat_data, tautan
 
 # ----------------------------------------------------------------------------
 # 0. KONFIGURASI HALAMAN
@@ -108,25 +108,37 @@ df_semua, grid_semua, konflik_semua = ambil_data()
 # 2. SIDEBAR: filter
 # ----------------------------------------------------------------------------
 with st.sidebar:
+    # APA: nilai awal filter bisa datang dari URL, dibaca sekali per sesi. MENGAPA: tautan yang dibagikan
+    # membuka tampilan yang sama, dan URL rusak cukup diabaikan.
+    if "params_awal" not in st.session_state:
+        st.session_state.params_awal = st.query_params.to_dict()
+    params_url = st.session_state.params_awal
+
     st.title("🌍 Global Conflict Tracker")
     st.caption("Konflik bersenjata di seluruh dunia, 1989–2026, dari data UCDP.")
 
     st.subheader("Filter")
-    tahun_awal, tahun_akhir = st.slider("Rentang tahun", TAHUN_MIN, TAHUN_MAX, (2000, TAHUN_MAX))
+    tahun_awal, tahun_akhir = st.slider(
+        "Rentang tahun", TAHUN_MIN, TAHUN_MAX,
+        tautan.baca_rentang(params_url, "tahun", TAHUN_MIN, TAHUN_MAX, (2000, TAHUN_MAX)),
+    )
     jenis_pilihan = st.multiselect(
         "Jenis kekerasan",
         URUTAN_JENIS,
-        default=URUTAN_JENIS,
+        default=tautan.baca_daftar(params_url, "jenis", URUTAN_JENIS, URUTAN_JENIS),
         help="Tiga kategori UCDP. Penjelasan ada di tab Cara Kerja.",
     )
     semua_wilayah = sorted(df_semua["wilayah"].unique())
-    wilayah_pilihan = st.multiselect("Wilayah", semua_wilayah, default=semua_wilayah)
+    wilayah_pilihan = st.multiselect("Wilayah", semua_wilayah,
+                                     default=tautan.baca_daftar(params_url, "wilayah", semua_wilayah, semua_wilayah))
     sertakan_awal = st.toggle(
         "Sertakan data awal 2026",
         value=True,
         help="Data UCDP Candidate (Jan–Sep 2026) belum final dan dapat direvisi.",
     )
-    metrik = st.radio("Ukuran utama", ["korban", "kejadian"], format_func=lambda m: {"korban": "Korban jiwa", "kejadian": "Jumlah kejadian"}[m], horizontal=True)
+    metrik = st.radio("Ukuran utama", ["korban", "kejadian"],
+                      index=["korban", "kejadian"].index(tautan.baca_pilihan(params_url, "ukuran", ["korban", "kejadian"], "korban")),
+                      format_func=lambda m: {"korban": "Korban jiwa", "kejadian": "Jumlah kejadian"}[m], horizontal=True)
 
     mode_belajar = st.toggle("🎓 Mode belajar", value=False, help="Tampilkan penjelasan dan potongan kode di setiap bagian.")
     st.caption("Data: UCDP GED 26.1 + UCDP Candidate. Lihat tab *Data & Sumber*.")
