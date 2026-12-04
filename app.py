@@ -19,7 +19,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import analisis, glosarium, laporan, muat_data, tautan
+from src import aksesibel, analisis, glosarium, laporan, muat_data, tautan
 
 # ----------------------------------------------------------------------------
 # 0. KONFIGURASI HALAMAN
@@ -238,7 +238,7 @@ with tab_peta:
                 )
                 rapikan(fig, 520)
                 gaya_peta_dunia(fig)
-                st.plotly_chart(fig, width="stretch")
+                aksesibel.tampilkan_grafik(st, "g1", fig, width="stretch")
         else:
             if grid_peta.empty:
                 st.info("Tidak ada kejadian pada tahun ini.")
@@ -268,7 +268,7 @@ with tab_peta:
                 fig.update_traces(marker=dict(line=dict(width=0.4, color="#0e1117")))
                 rapikan(fig, 520)
                 gaya_peta_dunia(fig)
-                st.plotly_chart(fig, width="stretch")
+                aksesibel.tampilkan_grafik(st, "g2", fig, width="stretch")
         st.caption(DISCLAIMER)
 
     # Peringkat negara untuk tahun yang sama
@@ -287,7 +287,7 @@ with tab_peta:
         )
         fig.update_traces(textposition="outside", cliponaxis=False)
         fig.update_yaxes(categoryorder="total ascending")
-        st.plotly_chart(rapikan(fig, 440), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g3", rapikan(fig, 440), width="stretch")
 
     if mode_belajar:
         with st.expander("🎓 Di balik peta ini"):
@@ -326,7 +326,7 @@ with tab_tren:
         labels={"tahun": "", metrik: LABEL_METRIK, "jenis": ""},
     )
     fig.update_traces(line=dict(width=0.5))
-    st.plotly_chart(rapikan(fig, 420), width="stretch")
+    aksesibel.tampilkan_grafik(st, "g4", rapikan(fig, 420), width="stretch")
 
     kolom_a, kolom_b = st.columns(2)
     with kolom_a:
@@ -340,7 +340,7 @@ with tab_tren:
             labels={"tahun": "", metrik: LABEL_METRIK, "wilayah": ""},
             color_discrete_sequence=px.colors.qualitative.Set2,
         )
-        st.plotly_chart(rapikan(fig, 400), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g5", rapikan(fig, 400), width="stretch")
     with kolom_b:
         n_top = st.slider("Jumlah negara pada grafik garis", 3, 12, 6)
         daftar_top = analisis.top_negara(df, n_top, metrik)["negara"].tolist()
@@ -357,7 +357,7 @@ with tab_tren:
             color_discrete_sequence=px.colors.qualitative.Bold,
         )
         fig.update_traces(line=dict(width=2), marker=dict(size=5))
-        st.plotly_chart(rapikan(fig, 400), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g6", rapikan(fig, 400), width="stretch")
 
     kolom_c, kolom_d = st.columns(2)
     with kolom_c:
@@ -368,7 +368,7 @@ with tab_tren:
             fig.add_trace(go.Scatter(x=rentang["tahun"], y=rentang["korban_min"], fill="tonexty", fillcolor="rgba(224,72,62,0.18)", line=dict(width=0), name="Rentang low–high"))
             fig.add_trace(go.Scatter(x=rentang["tahun"], y=rentang["korban"], line=dict(color="#e0483e", width=2.5), name="Estimasi best"))
             fig.update_layout(title="Ketidakpastian estimasi: best vs low–high", yaxis_title="Korban jiwa")
-            st.plotly_chart(rapikan(fig, 380), width="stretch")
+            aksesibel.tampilkan_grafik(st, "g7", rapikan(fig, 380), width="stretch")
         else:
             # Hanya buang baris tanpa selisih (tahun pertama); persen boleh kosong saat tahun lalu 0.
             perubahan = analisis.perubahan_tahunan(df).dropna(subset=["selisih"])
@@ -382,7 +382,7 @@ with tab_tren:
                 labels={"tahun": "", "selisih": "Selisih korban"},
             )
             fig.update_layout(showlegend=False)
-            st.plotly_chart(rapikan(fig, 380), width="stretch")
+            aksesibel.tampilkan_grafik(st, "g8", rapikan(fig, 380), width="stretch")
     with kolom_d:
         sipil = analisis.pangsa_sipil(df)
         fig = px.line(
@@ -395,7 +395,7 @@ with tab_tren:
         )
         fig.update_traces(line=dict(color="#7c9cf5", width=2.5))
         fig.update_yaxes(range=[0, 100], ticksuffix="%")
-        st.plotly_chart(rapikan(fig, 380), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g9", rapikan(fig, 380), width="stretch")
 
     intensitas = analisis.konflik_per_intensitas(konflik)
     if not intensitas.empty:
@@ -407,7 +407,7 @@ with tab_tren:
             title="Jumlah konflik aktif per tahun: konflik minor (25–999 korban) vs perang (≥ 1.000)",
             labels={"tahun": "", "Intensitas": ""},
         )
-        st.plotly_chart(rapikan(fig, 360), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g10", rapikan(fig, 360), width="stretch")
         st.caption("Dihitung per konflik per tahun, seperti definisi UCDP. Satu negara bisa punya beberapa konflik sekaligus.")
 
     st.subheader("Konflik paling mematikan dalam rentang ini")
@@ -478,7 +478,7 @@ with tab_negara:
             labels={"tahun": "", metrik: LABEL_METRIK, "jenis": ""},
         )
         fig.add_hline(y=analisis.AMBANG_PERANG, line_dash="dot", line_color="#aaaaaa", annotation_text="ambang perang (1.000)", annotation_position="top left")
-        st.plotly_chart(rapikan(fig, 420), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g11", rapikan(fig, 420), width="stretch")
     with kolom_f:
         grid_negara = grid[grid["negara"] == negara_terpilih]
         sel = grid_negara.groupby(["lat", "lon"], as_index=False).agg(korban=("korban", "sum"), kejadian=("kejadian", "sum"))
@@ -500,7 +500,7 @@ with tab_negara:
             fig.update_coloraxes(showscale=False)
             rapikan(fig, 420)
             fig.update_layout(margin=dict(l=0, r=0, t=50, b=0))
-            st.plotly_chart(fig, width="stretch")
+            aksesibel.tampilkan_grafik(st, "g12", fig, width="stretch")
 
     st.subheader(f"Konflik utama di {negara_terpilih}")
     if profil["konflik"].empty:
@@ -526,7 +526,7 @@ with tab_negara:
             title=f"{LABEL_METRIK} per tahun: {negara_terpilih} vs {pembanding}",
             labels={"tahun": "", metrik: LABEL_METRIK, "Negara": ""},
         )
-        st.plotly_chart(rapikan(fig, 360), width="stretch")
+        aksesibel.tampilkan_grafik(st, "g13", rapikan(fig, 360), width="stretch")
         total = banding.sum()
         st.caption(
             f"Total {tahun_awal}–{tahun_akhir}: {negara_terpilih} {ribuan(total[negara_terpilih])}, "
