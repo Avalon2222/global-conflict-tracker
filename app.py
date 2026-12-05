@@ -19,7 +19,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import aksesibel, analisis, glosarium, laporan, muat_data, tautan
+from src import aksesibel, analisis, glosarium, kesegaran, laporan, muat_data, tautan
 
 # ----------------------------------------------------------------------------
 # 0. KONFIGURASI HALAMAN
@@ -186,6 +186,16 @@ k5.metric("Tahun terburuk", ring["tahun_terburuk"])
 k5.caption(f"{ringkas(ring['korban_tahun_terburuk'])} korban jiwa")
 if sertakan_awal and tahun_akhir >= 2026:
     st.caption("⚠️ Angka 2026 hanya mencakup Januari–September dan berasal dari data awal UCDP Candidate.")
+
+# APA: tanggal terakhir tiap dataset + umurnya, ringkasannya tampil di sidebar.
+# MENGAPA: pembaca langsung tahu seberapa baru data yang dilihat, dan pipeline pembaruan
+# yang macet cepat terlihat.
+KESEGARAN = [
+    kesegaran.ringkas_dataset("Korban per negara (UCDP)", df_semua["tahun"], "tahunan", jenis="tahun"),
+    kesegaran.ringkas_dataset("Grid kejadian (UCDP)", grid_semua["tahun"], "tahunan", jenis="tahun"),
+    kesegaran.ringkas_dataset("Konflik per tahun (UCDP)", konflik_semua["tahun"], "tahunan", jenis="tahun"),
+]
+st.sidebar.caption(kesegaran.teks_lencana(KESEGARAN[0]))
 
 tab_peta, tab_tren, tab_negara, tab_data, tab_cara = st.tabs(
     ["🗺️ Peta", "📈 Tren", "🔎 Negara", "📋 Data & Sumber", "🧭 Cara Kerja"]
