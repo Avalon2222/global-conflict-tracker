@@ -19,7 +19,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import aksesibel, analisis, glosarium, kesegaran, laporan, muat_data, tautan
+from src import aksesibel, analisis, glosarium, kesegaran, laporan, muat_data, panduan, tautan
 
 # ----------------------------------------------------------------------------
 # 0. KONFIGURASI HALAMAN
@@ -196,15 +196,25 @@ KESEGARAN = [
     kesegaran.ringkas_dataset("Konflik per tahun (UCDP)", konflik_semua["tahun"], "tahunan", jenis="tahun"),
 ]
 st.sidebar.caption(kesegaran.teks_lencana(KESEGARAN[0]))
+tampil_tips = st.sidebar.toggle("💡 Tips per tab", value=True,
+                                 help="Satu tips singkat di atas setiap tab, berganti setiap hari.")
 
-tab_peta, tab_tren, tab_negara, tab_data, tab_cara = st.tabs(
-    ["🗺️ Peta", "📈 Tren", "🔎 Negara", "📋 Data & Sumber", "🧭 Cara Kerja"]
-)
+
+def tampilkan_tip(label: str) -> None:
+    """Satu tips singkat di atas tab, berganti setiap hari (lihat src/panduan.py)."""
+    tip = panduan.tip_hari_ini(label) if tampil_tips else None
+    if tip:
+        st.caption(panduan.teks_tip(tip))
+
+
+LABEL_TAB = ["🗺️ Peta", "📈 Tren", "🔎 Negara", "📋 Data & Sumber", "🧭 Cara Kerja"]
+tab_peta, tab_tren, tab_negara, tab_data, tab_cara = st.tabs(LABEL_TAB)
 
 # ----------------------------------------------------------------------------
 # 5. TAB PETA
 # ----------------------------------------------------------------------------
 with tab_peta:
+    tampilkan_tip(LABEL_TAB[0])
     temuan = analisis.temuan_cepat(df, konflik)
     if temuan:
         st.markdown("**Temuan cepat:**\n" + "\n".join(f"- {k}" for k in temuan))
@@ -324,6 +334,7 @@ agregasi per **sel grid 0,5°** (sekitar 55 km). Lihat `src/siapkan_data.py` fun
 # 6. TAB TREN
 # ----------------------------------------------------------------------------
 with tab_tren:
+    tampilkan_tip(LABEL_TAB[1])
     per_jenis = analisis.per_tahun(df, "jenis")
     fig = px.area(
         per_jenis,
@@ -454,6 +465,7 @@ with tab_tren:
 # 7. TAB NEGARA
 # ----------------------------------------------------------------------------
 with tab_negara:
+    tampilkan_tip(LABEL_TAB[2])
     urutan_negara = analisis.top_negara(df, 500, metrik)["negara"].tolist()
     negara_terpilih = st.selectbox("Pilih negara (diurutkan dari yang paling terdampak dalam rentang aktif)", urutan_negara, index=0)
     profil = analisis.profil_negara(df, konflik, negara_terpilih)
@@ -564,6 +576,7 @@ indikatif (satu negara dapat memuat beberapa konflik sekaligus).
 # 8. TAB DATA & SUMBER
 # ----------------------------------------------------------------------------
 with tab_data:
+    tampilkan_tip(LABEL_TAB[3])
     st.markdown(
         """
 Tiga tabel di bawah adalah hasil agregasi dari data mentah UCDP (434 ribu kejadian, ~270 MB) oleh
@@ -633,6 +646,7 @@ Sundberg & Melander (2013), *Journal of Peace Research* 50(4).
 # 9. TAB CARA KERJA
 # ----------------------------------------------------------------------------
 with tab_cara:
+    tampilkan_tip(LABEL_TAB[4])
     # APA: cakupan dan umur setiap dataset. MENGAPA: rincian dari lencana 🕒 di sidebar.
     with st.expander("📅 Cakupan & kesegaran data"):
         st.caption("Tanggal terakhir tiap dataset dibanding hari ini. Status mengikuti jadwal pembaruan sumbernya: "
