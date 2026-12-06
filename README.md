@@ -38,6 +38,16 @@ setiap kejadian kekerasan mematikan sejak 1989 dengan koordinat, tanggal, pihak,
 mengubah 434 ribu baris data tersebut menjadi peta dan grafik yang dapat dijelajahi, sekaligus menjadi latihan membangun
 *pipeline* data: unduh → agregasi → visualisasi → uji.
 
+## 🚀 Mulai dari sini
+
+**Di mana konflik bersenjata paling mematikan terjadi, dan bagaimana trennya?** Buka aplikasinya, lalu coba tiga langkah ini:
+
+1. **🗺️ Peta**: Lihat sebaran konflik per negara, lalu geser slider tahun untuk melihat satu tahun saja.
+2. **📈 Tren**: Bandingkan jumlah korban beberapa negara dari tahun ke tahun.
+3. **🔎 Negara**: Pilih satu negara untuk melihat konflik utamanya dan perbandingannya dengan negara lain.
+
+Langkah yang sama juga tampil di aplikasi, di expander **🚀 Mulai dari sini** di atas deretan tab.
+
 ## Fitur
 
 | Tab | Isi |
