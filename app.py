@@ -19,7 +19,7 @@ import plotly.express as px
 import plotly.graph_objects as go
 import streamlit as st
 
-from src import aksesibel, analisis, glosarium, kesegaran, laporan, muat_data, mulai_cepat, panduan, tautan
+from src import aksesibel, analisis, glosarium, kesegaran, laporan, muat_data, mulai_cepat, panduan, sitasi, tautan
 
 # ----------------------------------------------------------------------------
 # 0. KONFIGURASI HALAMAN
@@ -658,6 +658,17 @@ with tab_cara:
         st.dataframe(kesegaran.tabel_kesegaran(KESEGARAN), hide_index=True, width="stretch")
 
     # APA: glosarium yang bisa dicari. MENGAPA: banyak singkatan teknis; pembaca baru bisa langsung mencari artinya.
+    with st.expander(sitasi.JUDUL):
+        st.markdown(sitasi.PENGANTAR)
+        gaya_sitasi = st.radio("Gaya kutipan", sitasi.GAYA, horizontal=True, key="gaya_sitasi")
+        tanggal_akses = sitasi.hari_ini()
+        st.code(sitasi.sitasi_proyek(gaya_sitasi, tanggal_akses), language=sitasi.bahasa_kode(gaya_sitasi),
+                wrap_lines=True)
+        st.markdown("**Sumber data asli**")
+        st.dataframe(pd.DataFrame(sitasi.tabel_sumber()), hide_index=True, width="stretch",
+                     column_config={"Tautan": st.column_config.LinkColumn("Tautan")})
+        st.code(sitasi.sitasi_sumber(gaya_sitasi, tanggal_akses), language=sitasi.bahasa_kode(gaya_sitasi),
+                wrap_lines=True)
     with st.expander("💡 Semua tips"):
         st.caption("Tips yang sama tampil bergiliran di atas setiap tab, satu per hari.")
         st.markdown(panduan.tips_markdown(LABEL_TAB))
