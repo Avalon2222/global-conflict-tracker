@@ -1,0 +1,33 @@
+cff-version: 1.2.0
+message: "If you use this app, its code, or its numbers, please cite it as below and credit the original data sources listed in references."
+type: software
+title: "Global Conflict Tracker"
+abstract: "The world, counted in casualties. Peta & tren konflik bersenjata 1989–2026 dari 434 ribu kejadian UCDP: di mana perang terjadi, seberapa mematikan, ke mana arahnya. Python · Plotly · Streamlit"
+authors:
+  - alias: "Avalon2222"
+repository-code: "https://github.com/Avalon2222/global-conflict-tracker"
+url: "https://global-conflict-tracker.streamlit.app"
+license: MIT
+date-released: "2026-11-02"
+keywords:
+  - "choropleth"
+  - "conflict"
+  - "dashboard"
+  - "data-visualization"
+  - "geopolitics"
+  - "open-data"
+  - "pandas"
+  - "peace-research"
+references:
+  - type: data
+    title: "UCDP Georeferenced Event Dataset (GED) Global version 26.1"
+    authors:
+      - name: "Uppsala Conflict Data Program"
+    url: "https://ucdp.uu.se/downloads/"
+    year: 2026
+  - type: data
+    title: "UCDP Candidate Events Dataset 2026"
+    authors:
+      - name: "Uppsala Conflict Data Program"
+    url: "https://ucdp.uu.se/downloads/"
+    year: 2026
