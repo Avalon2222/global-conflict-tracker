@@ -176,6 +176,19 @@ sidebar agar setiap grafik menampilkan kode di baliknya.
 - [ ] Lapisan tambahan dari ACLED (memerlukan registrasi gratis) untuk demonstrasi dan kerusuhan tanpa korban jiwa.
 - [ ] Halaman per konflik (bukan per negara) dengan garis waktu pihak yang terlibat.
 
+## 📚 Cara mengutip
+
+Kalau angka, grafik, atau kode dari proyek ini kamu pakai di tulisan, presentasi, atau laporan, kutip seperti ini (gaya APA):
+
+> Avalon2222. (2026). Global Conflict Tracker [Perangkat lunak]. GitHub. https://github.com/Avalon2222/global-conflict-tracker. Aplikasi web: https://global-conflict-tracker.streamlit.app.
+
+Versi BibTeX, kutipan untuk setiap sumber data, dan tombol unduh `.bib` ada di aplikasi, bagian **📚 Cara mengutip** (satu tempat dengan glosarium). GitHub juga membaca [`CITATION.cff`](CITATION.cff), jadi tombol **Cite this repository** di sidebar repo langsung memberi format APA dan BibTeX.
+
+Yang paling penting tetap sumber aslinya. Sebutkan juga:
+
+- [UCDP Georeferenced Event Dataset (GED) Global version 26.1](https://ucdp.uu.se/downloads/), Uppsala Conflict Data Program. Lisensi: CC BY 4.0
+- [UCDP Candidate Events Dataset 2026](https://ucdp.uu.se/downloads/), Uppsala Conflict Data Program. Lisensi: CC BY 4.0
+
 ## Lisensi
 
 Kode: MIT. Data: UCDP GED 26.1 dan UCDP Candidate Events Dataset, CC BY 4.0, Uppsala Conflict Data Program.
