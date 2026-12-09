@@ -1,0 +1,56 @@
+{
+  "dibuat": "2026-12-09T13:15:27+07:00",
+  "berkas": {
+    "grid_kejadian.csv": {
+      "nama": "grid_kejadian.csv",
+      "ukuran": 3154985,
+      "baris": 62580,
+      "kolom": [
+        "tahun",
+        "lat",
+        "lon",
+        "jenis",
+        "negara",
+        "status",
+        "kejadian",
+        "korban"
+      ],
+      "sidik": "2f3a4eb6c402"
+    },
+    "konflik_tahun.csv": {
+      "nama": "konflik_tahun.csv",
+      "ukuran": 636532,
+      "baris": 8983,
+      "kolom": [
+        "konflik",
+        "jenis",
+        "tahun",
+        "status",
+        "kejadian",
+        "korban",
+        "korban_sipil",
+        "negara_utama"
+      ],
+      "sidik": "a347f61fdd73"
+    },
+    "korban_negara_tahun.csv": {
+      "nama": "korban_negara_tahun.csv",
+      "ukuran": 264465,
+      "baris": 4169,
+      "kolom": [
+        "negara",
+        "iso3",
+        "wilayah",
+        "tahun",
+        "jenis",
+        "status",
+        "kejadian",
+        "korban",
+        "korban_min",
+        "korban_max",
+        "korban_sipil"
+      ],
+      "sidik": "2812ba3a8569"
+    }
+  }
+}
